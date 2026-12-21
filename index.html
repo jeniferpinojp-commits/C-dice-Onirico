@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Códice Onírico — Archivo Vivo del Inconsciente</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond (Serif editorial) & Inter (Sans limpia) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Chart.js para gráficos de evolución -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        midnight: '#0F172A',
+                        slatepanel: '#1E293B',
+                        gold: '#D4AF37',
+                        goldsoft: '#E5C76B',
+                        plum: '#9F1239',
+                        plumsoft: '#BE123C'
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0F172A;
+            color: #F1F5F9;
+            background-image: radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.05) 0%, transparent 40%),
+                              radial-gradient(circle at 85% 80%, rgba(159, 18, 57, 0.07) 0%, transparent 45%);
+            min-height: 100vh;
+        }
+        /* Scrollbar sutil y elegante */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0F172A; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+        
+        .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold/30 selection:text-goldsoft">
+
+    <!-- Contenedor Principal -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        
+        <!-- Encabezado Editorial -->
+        <header class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-slate-700/60">
+            <div>
+                <div class="flex items-center gap-2 text-gold text-xs tracking-[0.25em] uppercase font-medium mb-2">
+                    <span>✦</span>
+                    <span>Archivo Vivo del Inconsciente</span>
+                </div>
+                <h1 class="font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-slate-50">
+                    Códice Onírico
+                </h1>
+                <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-xl">
+                    Registra tus sueños, descifra sus anclas simbólicas y observa cómo evoluciona tu mundo interior a través del tiempo.
+                </p>
+            </div>
+
+            <!-- Controles de Respaldo y Limpieza -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="exportData()" class="px-3.5 py-2 rounded-lg bg-slatepanel hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    Exportar JSON
+                </button>
+                <label class="cursor-pointer px-3.5 py-2 rounded-lg bg-slatepanel hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    Importar JSON
+                    <input type="file" id="importInput" accept=".json" class="hidden" onchange="importData(event)">
+                </label>
+                <button onclick="openClearModal()" class="px-3.5 py-2 rounded-lg bg-plum/20 hover:bg-plum/40 border border-plum/50 text-xs font-medium text-rose-200 transition">
+                    Limpiar Todo
+                </button>
+            </div>
+        </header>
+
+        <!-- Navegación por Pestañas -->
+        <nav class="flex flex-wrap gap-2 mt-6 mb-8" aria-label="Vistas principales">
+            <button onclick="switchTab('archivo')" id="tab-archivo" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium transition border border-gold/50 bg-gold/15 text-goldsoft">
+                Archivo de Sueños
+            </button>
+            <button onclick="switchTab('nuevo')" id="tab-nuevo" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium transition border border-slate-700/80 bg-slatepanel text-slate-300 hover:text-white hover:border-slate-500">
+                + Nuevo Registro
+            </button>
+            <button onclick="switchTab('patrones')" id="tab-patrones" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium transition border border-slate-700/80 bg-slatepanel text-slate-300 hover:text-white hover:border-slate-500">
+                Patrones &amp; Evolución
+            </button>
+        </nav>
+
+        <!-- ================= VISTA 1: ARCHIVO DE SUEÑOS ================= -->
+        <section id="view-archivo" class="fade-in">
+            <!-- Barra de Búsqueda y Filtros -->
+            <div class="bg-slatepanel/80 border border-slate-700/70 rounded-2xl p-4 mb-6 shadow-lg">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="lg:col-span-2 relative">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input type="text" id="searchInput" oninput="renderArchive()" placeholder="Buscar por título, relato, código o #etiqueta..." class="w-full bg-midnight border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold transition">
+                    </div>
+                    <select id="filterType" onchange="renderArchive()" class="bg-midnight border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-gold transition">
+                        <option value="">Todos los tipos</option>
+                        <option value="V">V — Vivencial / Cotidiano</option>
+                        <option value="S">S — Simbólico / Arquetípico</option>
+                        <option value="R">R — Recurrente</option>
+                        <option value="P">P — Profético / Intuitivo</option>
+                    </select>
+                    <select id="filterEmotion" onchange="renderArchive()" class="bg-midnight border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-gold transition">
+                        <option value="">Todas las emociones</option>
+                        <option value="1">1 — Paz / Claridad</option>
+                        <option value="2">2 — Curiosidad / Asombro</option>
+                        <option value="3">3 — Inquietud / Alerta</option>
+                        <option value="4">4 — Miedo / Tensión</option>
+                        <option value="5">5 — Nostalgia / Tristeza</option>
+                    </select>
+                </div>
+                <div id="activeTagFilterBar" class="hidden mt-3 pt-3 border-t border-slate-700/60 flex items-center gap-2 text-xs">
+                    <span class="text-slate-400">Filtrando por ancla:</span>
+                    <span id="activeTagLabel" class="px-2.5 py-1 rounded-full bg-gold/20 text-goldsoft border border-gold/40 font-medium"></span>
+                    <button onclick="clearTagFilter()" class="text-slate-400 hover:text-white underline ml-1">Quitar</button>
+                </div>
+            </div>
+
+            <!-- Resumen rápido -->
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-4 px-1">
+                <span id="archiveCount">Mostrando 0 sueños</span>
+                <button onclick="restoreSampleData()" id="restoreSampleBtn" class="hidden text-gold hover:underline">Cargar sueños de ejemplo</button>
+            </div>
+
+            <!-- Lista de Tarjetas -->
+            <div id="archiveList" class="space-y-4"></div>
+        </section>
+
+        <!-- ================= VISTA 2: NUEVO REGISTRO ================= -->
+        <section id="view-nuevo" class="hidden fade-in">
+            <div class="bg-slatepanel border border-slate-700/80 rounded-2xl p-6 sm:p-8 shadow-xl max-w-4xl mx-auto">
+                
+                <!-- Generador de Código en Tiempo Real -->
+                <div class="bg-midnight border border-gold/40 rounded-xl p-5 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-[11px] uppercase tracking-[0.2em] text-gold font-semibold">Código de Archivo Generado</span>
+                        <div id="liveCodePreview" class="font-mono text-2xl sm:text-3xl font-bold text-slate-50 tracking-wider mt-1">
+                            26-12-20 | S | 2 | L0
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 max-w-xs">
+                        Este ID alfanumérico te permitirá enlazar sueños que se repiten con meses de diferencia.
+                    </p>
+                </div>
+
+                <form id="dreamForm" onsubmit="saveDream(event)" class="space-y-8">
+                    <!-- Parámetros del Código -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Fecha del sueño</label>
+                            <input type="date" id="dreamDate" required oninput="updateLiveCode()" class="w-full bg-midnight border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-gold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Tipo de sueño</label>
+                            <select id="dreamType" onchange="updateLiveCode()" class="w-full bg-midnight border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-gold">
+                                <option value="V">V — Vivencial</option>
+                                <option value="S" selected>S — Simbólico</option>
+                                <option value="R">R — Recurrente</option>
+                                <option value="P">P — Profético / Intuitivo</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Emoción dominante</label>
+                            <select id="dreamEmotion" onchange="updateLiveCode()" class="w-full bg-midnight border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-gold">
+                                <option value="1">1 — Paz / Claridad</option>
+                                <option value="2" selected>2 — Curiosidad / Asombro</option>
+                                <option value="3">3 — Inquietud / Alerta</option>
+                                <option value="4">4 — Miedo / Tensión</option>
+                                <option value="5">5 — Nostalgia / Tristeza</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Nivel de lucidez</label>
+                            <select id="dreamLucidity" onchange="updateLiveCode()" class="w-full bg-midnight border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-gold">
+                                <option value="L0">L0 — Espectadora</option>
+                                <option value="L1">L1 — Intuí que soñaba</option>
+                                <option value="L2">L2 — Control / Decisión</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Momento A: Captura en bruto -->
+                    <div class="pt-6 border-t border-slate-700/70 space-y-4">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-gold/20 text-goldsoft text-xs font-semibold">Momento A</span>
+                            <h2 class="font-serif text-2xl text-slate-100">Captura en Bruto</h2>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Título de archivo *</label>
+                            <input type="text" id="dreamTitle" required placeholder="Ej. La biblioteca sumergida bajo el mar" class="w-full bg-midnight border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Relato (escribe en tiempo presente, sin filtros) *</label>
+                            <textarea id="dreamNarrative" required rows="5" placeholder="Camino por un pasillo largo donde las paredes son de agua quietas..." class="w-full bg-midnight border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold leading-relaxed"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Anclas visuales / Etiquetas (separadas por comas)</label>
+                            <input type="text" id="dreamTags" placeholder="Ej. #agua, #ave, #escalera, #casa" class="w-full bg-midnight border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold">
+                            <p class="text-[11px] text-slate-400 mt-1">No te preocupes por el símbolo "#", se agregará automáticamente.</p>
+                        </div>
+                    </div>
+
+                    <!-- Momento B: Lectura y Evolución -->
+                    <div class="pt-6 border-t border-slate-700/70 space-y-4">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-plum/30 text-rose-200 text-xs font-semibold">Momento B</span>
+                            <h2 class="font-serif text-2xl text-slate-100">Lectura y Evolución (Opcional)</h2>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1.5">Contexto de vida ese día</label>
+                                <textarea id="dreamContext" rows="3" placeholder="¿Qué estabas sintiendo, decidiendo o atravesando en tu vida real?" class="w-full bg-midnight border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1.5">Relectura futura (meses después)</label>
+                                <textarea id="dreamReflection" rows="3" placeholder="Espacio para completar más adelante con la perspectiva del tiempo..." class="w-full bg-midnight border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold"></textarea>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Ecos (códigos de sueños hermanos)</label>
+                            <input type="text" id="dreamEchoes" placeholder="Ej. 26-08-14, 26-10-02" class="w-full bg-midnight border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-4">
+                        <button type="button" onclick="switchTab('archivo')" class="px-5 py-2.5 rounded-xl border border-slate-700 text-slate-300 text-sm hover:bg-slate-800 transition">Cancelar</button>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-gold hover:bg-goldsoft text-midnight font-semibold text-sm shadow-lg shadow-gold/10 transition">
+                            Guardar en el Códice
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ================= VISTA 3: PATRONES & EVOLUCIÓN ================= -->
+        <section id="view-patrones" class="hidden fade-in space-y-6">
+            <!-- Métricas Superiores -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slatepanel border border-slate-700/70 rounded-2xl p-5">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider">Sueños Registrados</div>
+                    <div id="statTotal" class="font-serif text-4xl text-slate-50 font-semibold mt-1">0</div>
+                </div>
+                <div class="bg-slatepanel border border-slate-700/70 rounded-2xl p-5">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider">Anclas Únicas</div>
+                    <div id="statUniqueTags" class="font-serif text-4xl text-gold font-semibold mt-1">0</div>
+                </div>
+                <div class="bg-slatepanel border border-slate-700/70 rounded-2xl p-5">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider">Símbolo Dominante</div>
+                    <div id="statTopTag" class="font-serif text-2xl sm:text-3xl text-goldsoft font-semibold mt-2 truncate">—</div>
+                </div>
+                <div class="bg-slatepanel border border-slate-700/70 rounded-2xl p-5">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider">Índice de Lucidez</div>
+                    <div id="statLucidity" class="font-serif text-4xl text-rose-300 font-semibold mt-1">0%</div>
+                </div>
+            </div>
+
+            <!-- Detector de Ecos y Patrones Ocultos -->
+            <div class="bg-gradient-to-br from-slatepanel to-midnight border border-plum/50 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center gap-2 text-rose-300 text-xs uppercase tracking-[0.2em] font-semibold mb-2">
+                    <span>◈</span>
+                    <span>Detector de Ecos y Patrones Ocultos</span>
+                </div>
+                <h2 class="font-serif text-2xl text-slate-50 mb-4">Cruces invisibles a simple vista</h2>
+                <div id="hiddenPatternsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-slatepanel border border-slate-700/70 rounded-2xl p-6">
+                    <h3 class="font-serif text-2xl text-slate-100 mb-1">Evolución Emocional en el Tiempo</h3>
+                    <p class="text-xs text-slate-400 mb-4">1 = Paz · 2 = Curiosidad · 3 = Inquietud · 4 = Miedo · 5 = Nostalgia</p>
+                    <div class="h-64 relative">
+                        <canvas id="emotionChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-slatepanel border border-slate-700/70 rounded-2xl p-6">
+                    <h3 class="font-serif text-2xl text-slate-100 mb-1">Distribución por Tipo</h3>
+                    <p class="text-xs text-slate-400 mb-4">Naturaleza de tus sueños</p>
+                    <div class="h-64 relative">
+                        <canvas id="typeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ranking de Anclas Visuales -->
+            <div class="bg-slatepanel border border-slate-700/70 rounded-2xl p-6">
+                <h3 class="font-serif text-2xl text-slate-100 mb-1">Anclas Visuales Recurrentes</h3>
+                <p class="text-xs text-slate-400 mb-5">Haz clic en cualquier símbolo para filtrar tu archivo.</p>
+                <div id="tagRankingList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal de Confirmación (Sin alert/confirm nativos) -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="bg-slatepanel border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 id="modalTitle" class="font-serif text-2xl text-slate-100 mb-2">¿Confirmar acción?</h3>
+            <p id="modalMessage" class="text-sm text-slate-400 mb-6"></p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-sm text-slate-300 hover:bg-slate-800">Cancelar</button>
+                <button id="modalConfirmBtn" class="px-4 py-2 rounded-xl bg-plum hover:bg-plumsoft text-sm text-white font-medium">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="hidden fixed bottom-6 right-6 z-50 bg-slatepanel border border-gold/60 text-slate-100 px-5 py-3 rounded-xl shadow-2xl text-sm flex items-center gap-2 fade-in">
+        <span class="text-gold">✦</span>
+        <span id="toastMsg">Guardado</span>
+    </div>
+
+    <script>
+        // ============================================================
+        // CONFIGURACIÓN Y DICCIONARIOS
+        // ============================================================
+        const STORAGE_KEY = 'codice_onirico_dreams_v1';
+
+        const TYPE_MAP = {
+            V: { label: 'Vivencial', color: '#38BDF8' },
+            S: { label: 'Simbólico', color: '#D4AF37' },
+            R: { label: 'Recurrente', color: '#BE123C' },
+            P: { label: 'Profético', color: '#A78BFA' }
+        };
+
+        const EMOTION_MAP = {
+            '1': { label: 'Paz / Claridad', short: 'Paz', color: '#34D399' },
+            '2': { label: 'Curiosidad / Asombro', short: 'Curiosidad', color: '#D4AF37' },
+            '3': { label: 'Inquietud / Alerta', short: 'Inquietud', color: '#F59E0B' },
+            '4': { label: 'Miedo / Tensión', short: 'Miedo', color: '#BE123C' },
+            '5': { label: 'Nostalgia / Tristeza', short: 'Nostalgia', color: '#94A3B8' }
+        };
+
+        // Datos de ejemplo precargados
+        const SAMPLE_DREAMS = [
+            {
+                id: 's1',
+                code: '26-08-14 | S | 2 | L0',
+                date: '2026-08-14',
+                type: 'S',
+                emotion: '2',
+                lucidity: 'L0',
+                title: 'La casa con habitaciones de agua',
+                narrative: 'Camino por una casa antigua que conozco de memoria, pero al abrir cada puerta descubro que los pisos están cubiertos por una lámina de agua cristalina. En el centro flota una escalera de madera que sube hacia un techo abierto donde entra luz dorada.',
+                tags: ['#casa', '#agua', '#escalera'],
+                context: 'Semana de cambios importantes en mi rutina y búsqueda de un nuevo espacio personal.',
+                echoes: '26-10-02, 26-12-05',
+                reflection: 'Con el paso de los meses entiendo que el agua tranquila representaba mi necesidad de adaptarme sin miedo.'
+            },
+            {
+                id: 's2',
+                code: '26-09-21 | R | 3 | L1',
+                date: '2026-09-21',
+                type: 'R',
+                emotion: '3',
+                lucidity: 'L1',
+                title: 'La escalera sin baranda hacia el ave',
+                narrative: 'Subo una escalera muy alta que no tiene barandas. Siento vértigo, pero justo cuando pienso en bajar, me doy cuenta de que estoy soñando. Arriba me espera un ave oscura y serena que me mira sin miedo.',
+                tags: ['#escalera', '#ave'],
+                context: 'Toma de una decisión laboral que me generaba incertidumbre.',
+                echoes: '26-08-14',
+                reflection: ''
+            },
+            {
+                id: 's3',
+                code: '26-10-02 | S | 2 | L1',
+                date: '2026-10-02',
+                type: 'S',
+                emotion: '2',
+                lucidity: 'L1',
+                title: 'El muelle bajo la lluvia tibia',
+                narrative: 'Estoy en un muelle de madera frente a un lago inmenso. Llueve suavemente, pero el agua no me enfría. Un ave blanca desciende y deposita una llave pequeña en mi mano antes de perderse en la niebla.',
+                tags: ['#agua', '#lluvia', '#ave'],
+                context: 'Día de descanso y lectura, sensación de cierre de un ciclo.',
+                echoes: '26-08-14',
+                reflection: ''
+            },
+            {
+                id: 's4',
+                code: '26-11-11 | V | 5 | L0',
+                date: '2026-11-11',
+                type: 'V',
+                emotion: '5',
+                lucidity: 'L0',
+                title: 'La cocina de mi infancia al atardecer',
+                narrative: 'Entro a la vieja casa familiar. Todo está en silencio, la mesa puesta y afuera cae una llovizna constante. Escucho voces en otra habitación pero al entrar solo hay una ventana abierta.',
+                tags: ['#casa', '#lluvia'],
+                context: 'Conversación larga con familiares y recuerdos de años anteriores.',
+                echoes: '',
+                reflection: ''
+            },
+            {
+                id: 's5',
+                code: '26-12-05 | S | 1 | L2',
+                date: '2026-12-05',
+                type: 'S',
+                emotion: '1',
+                lucidity: 'L2',
+                title: 'El jardín sobre el mar quieto',
+                narrative: 'Sé desde el primer segundo que estoy soñando. Camino descalza por un sendero de agua muy baja que me lleva hacia una casa luminosa. Decido abrir la puerta y afuera hay un ave volando en círculos perfectos sobre el horizonte.',
+                tags: ['#agua', '#casa', '#ave'],
+                context: 'Final de año, mucha claridad sobre lo que quiero construir en adelante.',
+                echoes: '26-08-14, 26-10-02',
+                reflection: 'Qué evolución tan clara: el agua y el ave pasaron de darme inquietud a darme paz y control.'
+            }
+        ];
+
+        let dreams = [];
+        let activeTagFilter = '';
+        let emotionChartInstance = null;
+        let typeChartInstance = null;
+        let pendingConfirmAction = null;
+
+        // ============================================================
+        // INICIALIZACIÓN Y PERSISTENCIA
+        // ============================================================
+        function loadDreams() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    dreams = JSON.parse(stored);
+                } catch (e) {
+                    dreams = [...SAMPLE_DREAMS];
+                }
+            } else {
+                dreams = [...SAMPLE_DREAMS];
+                saveToStorage();
+            }
+        }
+
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dreams));
+        }
+
+        function formatDateToCodePrefix(dateStr) {
+            if (!dateStr) return '00-00-00';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return '00-00-00';
+            return `${parts[0].slice(-2)}-${parts[1]}-${parts[2]}`;
+        }
+
+        function normalizeTags(raw) {
+            if (!raw) return [];
+            return [...new Set(
+                raw.split(',')
+                    .map(t => t.trim().toLowerCase())
+                    .filter(Boolean)
+                    .map(t => t.startsWith('#') ? t : `#${t}`)
+            )];
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2800);
+        }
+
+        // ============================================================
+        // NAVEGACIÓN
+        // ============================================================
+        function switchTab(tab) {
+            ['archivo', 'nuevo', 'patrones'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.className = 'tab-btn px-5 py-2.5 rounded-xl text-sm font-medium transition border border-slate-700/80 bg-slatepanel text-slate-300 hover:text-white hover:border-slate-500';
+            });
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tab}`);
+            activeBtn.className = 'tab-btn px-5 py-2.5 rounded-xl text-sm font-medium transition border border-gold/50 bg-gold/15 text-goldsoft';
+
+            if (tab === 'archivo') renderArchive();
+            if (tab === 'patrones') renderPatterns();
+        }
+
+        // ============================================================
+        // FORMULARIO Y CÓDIGO EN TIEMPO REAL
+        // ============================================================
+        function updateLiveCode() {
+            const d = document.getElementById('dreamDate').value;
+            const t = document.getElementById('dreamType').value;
+            const e = document.getElementById('dreamEmotion').value;
+            const l = document.getElementById('dreamLucidity').value;
+            document.getElementById('liveCodePreview').textContent = `${formatDateToCodePrefix(d)} | ${t} | ${e} | ${l}`;
+        }
+
+        function saveDream(e) {
+            e.preventDefault();
+            const date = document.getElementById('dreamDate').value;
+            const type = document.getElementById('dreamType').value;
+            const emotion = document.getElementById('dreamEmotion').value;
+            const lucidity = document.getElementById('dreamLucidity').value;
+            const code = `${formatDateToCodePrefix(date)} | ${type} | ${emotion} | ${lucidity}`;
+
+            const newDream = {
+                id: 'd_' + Date.now(),
+                code,
+                date,
+                type,
+                emotion,
+                lucidity,
+                title: document.getElementById('dreamTitle').value.trim(),
+                narrative: document.getElementById('dreamNarrative').value.trim(),
+                tags: normalizeTags(document.getElementById('dreamTags').value),
+                context: document.getElementById('dreamContext').value.trim(),
+                echoes: document.getElementById('dreamEchoes').value.trim(),
+                reflection: document.getElementById('dreamReflection').value.trim()
+            };
+
+            dreams.unshift(newDream);
+            saveToStorage();
+            document.getElementById('dreamForm').reset();
+            setDefaultDate();
+            updateLiveCode();
+            showToast('Sueño registrado en tu Códice');
+            switchTab('archivo');
+        }
+
+        // ============================================================
+        // VISTA 1: ARCHIVO Y EDICIÓN DE MOMENTO B
+        // ============================================================
+        function filterByTag(tag) {
+            activeTagFilter = tag;
+            document.getElementById('activeTagLabel').textContent = tag;
+            document.getElementById('activeTagFilterBar').classList.remove('hidden');
+            switchTab('archivo');
+        }
+
+        function clearTagFilter() {
+            activeTagFilter = '';
+            document.getElementById('activeTagFilterBar').classList.add('hidden');
+            renderArchive();
+        }
+
+        function renderArchive() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const fType = document.getElementById('filterType').value;
+            const fEmotion = document.getElementById('filterEmotion').value;
+
+            const filtered = dreams
+                .slice()
+                .sort((a, b) => b.date.localeCompare(a.date))
+                .filter(d => {
+                    if (fType && d.type !== fType) return false;
+                    if (fEmotion && d.emotion !== fEmotion) return false;
+                    if (activeTagFilter && !d.tags.includes(activeTagFilter)) return false;
+                    if (query) {
+                        const haystack = `${d.title} ${d.narrative} ${d.code} ${d.tags.join(' ')} ${d.context}`.toLowerCase();
+                        return haystack.includes(query);
+                    }
+                    return true;
+                });
+
+            document.getElementById('archiveCount').textContent = `Mostrando ${filtered.length} de ${dreams.length} sueños`;
+            document.getElementById('restoreSampleBtn').classList.toggle('hidden', dreams.length > 0);
+
+            const container = document.getElementById('archiveList');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-slatepanel/50 border border-dashed border-slate-700 rounded-2xl p-10 text-center">
+                        <p class="font-serif text-2xl text-slate-300">No hay registros que coincidan</p>
+                        <p class="text-sm text-slate-500 mt-1">Ajusta los filtros o registra un nuevo sueño al despertar.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(d => {
+                const tInfo = TYPE_MAP[d.type] || TYPE_MAP.S;
+                const eInfo = EMOTION_MAP[d.emotion] || EMOTION_MAP['2'];
+                const tagsHtml = d.tags.map(tag => `
+                    <button onclick="filterByTag('${tag}')" class="px-2.5 py-0.5 rounded-full text-xs bg-midnight hover:bg-gold/20 border border-slate-700 hover:border-gold/50 text-goldsoft transition">
+                        ${tag}
+                    </button>`).join('');
+
+                return `
+                <article class="bg-slatepanel border border-slate-700/80 hover:border-gold/40 rounded-2xl overflow-hidden transition shadow-md">
+                    <div class="p-5 sm:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-midnight border border-slate-700 text-gold font-medium">
+                                ${d.code}
+                            </span>
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="px-2.5 py-0.5 rounded-full font-medium" style="background:${tInfo.color}20; color:${tInfo.color}; border: 1px solid ${tInfo.color}40">${tInfo.label}</span>
+                                <span class="px-2.5 py-0.5 rounded-full font-medium" style="background:${eInfo.color}20; color:${eInfo.color}; border: 1px solid ${eInfo.color}40">${eInfo.short}</span>
+                            </div>
+                        </div>
+
+                        <h3 class="font-serif text-2xl sm:text-3xl text-slate-50 font-semibold mb-2">${escapeHtml(d.title)}</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(d.narrative)}</p>
+
+                        ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 mt-4">${tagsHtml}</div>` : ''}
+
+                        <div class="flex items-center justify-between mt-5 pt-4 border-t border-slate-700/60">
+                            <button onclick="toggleMomentB('${d.id}')" class="text-xs font-medium text-goldsoft hover:text-gold flex items-center gap-1.5 transition">
+                                <span>◈ Ver / Editar Momento B (Evolución)</span>
+                            </button>
+                            <button onclick="requestDeleteDream('${d.id}', '${escapeHtml(d.title).replace(/'/g, "\\'")}')" class="text-xs text-slate-400 hover:text-rose-400 transition">
+                                Eliminar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel Expandible Momento B -->
+                    <div id="momentB-${d.id}" class="hidden bg-midnight/80 border-t border-slate-700/70 p-5 sm:p-6 space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Contexto de vida ese día</label>
+                                <textarea id="ctx-${d.id}" rows="2" class="w-full bg-slatepanel border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-gold">${escapeHtml(d.context || '')}</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Ecos (códigos hermanos)</label>
+                                <input type="text" id="echo-${d.id}" value="${escapeHtml(d.echoes || '')}" class="w-full bg-slatepanel border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-gold">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-rose-300 font-medium mb-1">Relectura futura (¿Cómo ves hoy este sueño?)</label>
+                            <textarea id="ref-${d.id}" rows="2" class="w-full bg-slatepanel border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-gold">${escapeHtml(d.reflection || '')}</textarea>
+                        </div>
+                        <div class="flex justify-end">
+                            <button onclick="saveMomentB('${d.id}')" class="px-4 py-1.5 rounded-lg bg-gold hover:bg-goldsoft text-midnight text-xs font-semibold transition">
+                                Guardar Relectura
+                            </button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function toggleMomentB(id) {
+            document.getElementById(`momentB-${id}`).classList.toggle('hidden');
+        }
+
+        function saveMomentB(id) {
+            const idx = dreams.findIndex(d => d.id === id);
+            if (idx === -1) return;
+            dreams[idx].context = document.getElementById(`ctx-${id}`).value.trim();
+            dreams[idx].echoes = document.getElementById(`echo-${id}`).value.trim();
+            dreams[idx].reflection = document.getElementById(`ref-${id}`).value.trim();
+            saveToStorage();
+            showToast('Evolución actualizada');
+        }
+
+        // ============================================================
+        // VISTA 3: PATRONES, GRÁFICOS Y DETECTOR DE ECOS
+        // ============================================================
+        function renderPatterns() {
+            const total = dreams.length;
+            document.getElementById('statTotal').textContent = total;
+
+            if (total === 0) {
+                document.getElementById('statUniqueTags').textContent = '0';
+                document.getElementById('statTopTag').textContent = '—';
+                document.getElementById('statLucidity').textContent = '0%';
+                document.getElementById('hiddenPatternsList').innerHTML = '<p class="text-sm text-slate-400">Registra al menos 2 sueños para detectar patrones.</p>';
+                document.getElementById('tagRankingList').innerHTML = '';
+                return;
+            }
+
+            // Conteo de etiquetas
+            const tagCounts = {};
+            const tagDetails = {};
+            const pairCounts = {};
+
+            dreams.forEach(d => {
+                d.tags.forEach(tag => {
+                    tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+                    if (!tagDetails[tag]) tagDetails[tag] = { types: {}, emotions: {} };
+                    tagDetails[tag].types[d.type] = (tagDetails[tag].types[d.type] || 0) + 1;
+                    tagDetails[tag].emotions[d.emotion] = (tagDetails[tag].emotions[d.emotion] || 0) + 1;
+                });
+
+                // Pares de etiquetas que aparecen juntas
+                const sortedTags = [...d.tags].sort();
+                for (let i = 0; i < sortedTags.length; i++) {
+                    for (let j = i + 1; j < sortedTags.length; j++) {
+                        const key = `${sortedTags[i]} + ${sortedTags[j]}`;
+                        pairCounts[key] = (pairCounts[key] || 0) + 1;
+                    }
+                }
+            });
+
+            const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
+            document.getElementById('statUniqueTags').textContent = sortedTags.length;
+            document.getElementById('statTopTag').textContent = sortedTags.length ? sortedTags[0][0] : '—';
+
+            const lucidCount = dreams.filter(d => d.lucidity !== 'L0').length;
+            document.getElementById('statLucidity').textContent = `${Math.round((lucidCount / total) * 100)}%`;
+
+            // Detector de Patrones Ocultos
+            const insights = [];
+            sortedTags.slice(0, 3).forEach(([tag, count]) => {
+                if (count < 2) return;
+                const domType = Object.entries(tagDetails[tag].types).sort((a, b) => b[1] - a[1])[0][0];
+                const domEmo = Object.entries(tagDetails[tag].emotions).sort((a, b) => b[1] - a[1])[0][0];
+                insights.push(`El símbolo <strong class="text-goldsoft">${tag}</strong> (${count} veces) aparece mayormente en sueños de tipo <strong>${TYPE_MAP[domType].label}</strong> con emoción <strong>${EMOTION_MAP[domEmo].short}</strong>.`);
+            });
+
+            const topPairs = Object.entries(pairCounts).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3);
+            topPairs.forEach(([pair, count]) => {
+                insights.push(`Cruce recurrente: las anclas <strong class="text-rose-300">${pair}</strong> han coincidido juntas en <strong>${count} sueños</strong>.`);
+            });
+
+            const patternsContainer = document.getElementById('hiddenPatternsList');
+            patternsContainer.innerHTML = insights.length
+                ? insights.map(txt => `<div class="bg-midnight/70 border border-slate-700/70 rounded-xl p-4 text-sm text-slate-300 leading-relaxed">${txt}</div>`).join('')
+                : `<p class="text-sm text-slate-400">Agrega más sueños con etiquetas (#) para que el motor descubra cruces recurrentes.</p>`;
+
+            // Ranking de Anclas
+            document.getElementById('tagRankingList').innerHTML = sortedTags.map(([tag, count]) => {
+                const pct = Math.round((count / total) * 100);
+                return `
+                <button onclick="filterByTag('${tag}')" class="text-left bg-midnight/80 hover:bg-slate-800 border border-slate-700/70 hover:border-gold/50 rounded-xl p-3.5 transition">
+                    <div class="flex items-center justify-between text-sm mb-2">
+                        <span class="font-medium text-goldsoft">${tag}</span>
+                        <span class="text-xs text-slate-400">${count} · ${pct}%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-gold rounded-full" style="width: ${pct}%"></div>
+                    </div>
+                </button>`;
+            }).join('');
+
+            renderCharts();
+        }
+
+        function renderCharts() {
+            const chronological = dreams.slice().sort((a, b) => a.date.localeCompare(b.date));
+            
+            // Gráfico de línea: Evolución Emocional
+            const ctxEmo = document.getElementById('emotionChart').getContext('2d');
+            if (emotionChartInstance) emotionChartInstance.destroy();
+            emotionChartInstance = new Chart(ctxEmo, {
+                type: 'line',
+                data: {
+                    labels: chronological.map(d => d.date.slice(5)),
+                    datasets: [{
+                        label: 'Emoción (1-5)',
+                        data: chronological.map(d => Number(d.emotion)),
+                        borderColor: '#D4AF37',
+                        backgroundColor: 'rgba(212, 175, 55, 0.12)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#0F172A',
+                        pointBorderColor: '#D4AF37',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        tension: 0.35,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { min: 1, max: 5, ticks: { stepSize: 1, color: '#94A3B8' }, grid: { color: '#33415555' } },
+                        x: { ticks: { color: '#94A3B8' }, grid: { display: false } }
+                    }
+                }
+            });
+
+            // Gráfico de dona: Tipos de sueño
+            const typeCounts = { V: 0, S: 0, R: 0, P: 0 };
+            dreams.forEach(d => { typeCounts[d.type] = (typeCounts[d.type] || 0) + 1; });
+            const ctxType = document.getElementById('typeChart').getContext('2d');
+            if (typeChartInstance) typeChartInstance.destroy();
+            typeChartInstance = new Chart(ctxType, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.values(TYPE_MAP).map(t => t.label),
+                    datasets: [{
+                        data: [typeCounts.V, typeCounts.S, typeCounts.R, typeCounts.P],
+                        backgroundColor: ['#38BDF8', '#D4AF37', '#BE123C', '#A78BFA'],
+                        borderColor: '#1E293B',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 12, padding: 14 } }
+                    }
+                }
+            });
+        }
+
+        // ============================================================
+        // MODALES, ELIMINACIÓN, EXPORTAR / IMPORTAR
+        // ============================================================
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            pendingConfirmAction = onConfirm;
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            pendingConfirmAction = null;
+        }
+
+        document.getElementById('modalConfirmBtn').onclick = () => {
+            if (pendingConfirmAction) pendingConfirmAction();
+            closeConfirmModal();
+        };
+
+        function requestDeleteDream(id, title) {
+            openConfirmModal(
+                '¿Eliminar sueño?',
+                `Se borrará permanentemente "${title}" de tu Códice.`,
+                () => {
+                    dreams = dreams.filter(d => d.id !== id);
+                    saveToStorage();
+                    renderArchive();
+                    showToast('Registro eliminado');
+                }
+            );
+        }
+
+        function openClearModal() {
+            openConfirmModal(
+                '¿Vaciar todo el Códice?',
+                'Se eliminarán todos los registros guardados (incluidos los de ejemplo). Te recomendamos exportar un respaldo JSON antes.',
+                () => {
+                    dreams = [];
+                    saveToStorage();
+                    renderArchive();
+                    showToast('Códice vaciado');
+                }
+            );
+        }
+
+        function restoreSampleData() {
+            dreams = [...SAMPLE_DREAMS];
+            saveToStorage();
+            renderArchive();
+            showToast('Sueños de ejemplo cargados');
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify(dreams, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `codice-onirico-respaldo-${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Respaldo JSON exportado');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed)) {
+                        dreams = parsed;
+                        saveToStorage();
+                        renderArchive();
+                        showToast(`Importados ${dreams.length} sueños`);
+                    } else {
+                        showToast('Archivo JSON inválido');
+                    }
+                } catch {
+                    showToast('Error al leer el archivo');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function setDefaultDate() {
+            document.getElementById('dreamDate').value = new Date().toISOString().slice(0, 10);
+        }
+
+        // Arranque
+        window.onload = () => {
+            setDefaultDate();
+            updateLiveCode();
+            loadDreams();
+            renderArchive();
+        };
+    </script>
+</body>
+</html>
